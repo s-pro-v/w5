@@ -192,17 +192,19 @@ class DateTime {
         const controlsHtml = `
             <div class="user-info">
                 ${buttonsConfig.map((btn, idx) => `
-                    <button type="button" 
-                            class="datetime-nav-button ${btn.className || ''}" 
-                            data-btn-index="${idx}"
-                            ${btn.id ? `id="${btn.id}"` : ''} 
-                            title="${btn.title}">
-                        ${cornersHtml}
-                        <span class="icon-holder ${btn.id === 'userThemeToggle' ? 'theme-toggle-icon' : ''}">
-                            <img src="${btn.imgSrc}" alt="${btn.imgAlt}" class="nav-img">
-                            <i class="fas ${btn.fasIcon} hidden" style="font-size: ${btn.fasSize};" title="${btn.title} (FAS backup)"></i>
-                        </span>
-                    </button>
+                    <div class="btn-bg">
+                        <button type="button" 
+                                class="datetime-nav-button ${btn.className || ''}" 
+                                data-btn-index="${idx}"
+                                ${btn.id ? `id="${btn.id}"` : ''} 
+                                title="${btn.title}">
+                            ${cornersHtml}
+                            <span class="icon-holder ${btn.id === 'userThemeToggle' ? 'theme-toggle-icon' : ''}">
+                                <img src="${btn.imgSrc}" alt="${btn.imgAlt}" class="nav-img">
+                                <i class="fas ${btn.fasIcon} hidden" style="font-size: ${btn.fasSize};" title="${btn.title} (FAS backup)"></i>
+                            </span>
+                        </button>
+                    </div>
                 `).join('')}
             </div>
         `;
@@ -278,7 +280,7 @@ class Footer {
             <div class="footer-content">
                 <div class="footer-section">
                     <span class="footer-title">DEV LABS R&S</span>
-                    <span class="footer-version">v2.1.0 Dev</span>
+                    <span class="footer-version">v2.2.0</span>
                 </div>
                 <div class="footer-section">
                     <a href="#" class="footer-info" onclick="openCyberRadioModal(); return false;">
@@ -341,13 +343,17 @@ class Modal {
         titleElement.className = 'modal-title';
         titleElement.textContent = this.title;
 
+        const closeWrap = document.createElement('div');
+        closeWrap.className = 'btn-bg';
+
         const closeButton = document.createElement('button');
         closeButton.className = 'modal-close';
         closeButton.innerHTML = '<i class="fas fa-times"></i>';
         closeButton.addEventListener('click', () => this.close());
+        closeWrap.appendChild(closeButton);
 
         header.appendChild(titleElement);
-        header.appendChild(closeButton);
+        header.appendChild(closeWrap);
 
         // Create body
         const body = document.createElement('div');
@@ -361,6 +367,26 @@ class Modal {
         } else {
             body.innerHTML = this.content;
         }
+
+        const bgLayer = document.createElement('div');
+        bgLayer.className = 'modal-bg-layer';
+        bgLayer.setAttribute('aria-hidden', 'true');
+        bgLayer.innerHTML = `
+            <svg class="modal-bg-pcb modal-bg-pcb-tl" viewBox="0 0 220 120" fill="none">
+                <path d="M0 24 L50 24 L74 48 L150 48" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="150" cy="48" r="3" fill="currentColor" />
+                <path d="M0 64 L85 64 L105 84 L190 84" stroke="currentColor" stroke-width="1" />
+                <circle cx="190" cy="84" r="2.5" fill="currentColor" />
+            </svg>
+            <svg class="modal-bg-pcb modal-bg-pcb-br" viewBox="0 0 220 120" fill="none">
+                <path d="M220 96 L160 96 L136 72 L60 72" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="60" cy="72" r="3" fill="currentColor" />
+                <path d="M220 52 L130 52 L110 32 L30 32" stroke="currentColor" stroke-width="1" />
+                <circle cx="30" cy="32" r="2.5" fill="currentColor" />
+            </svg>
+            <div class="modal-bg-hatch"></div>
+        `;
+        body.prepend(bgLayer);
 
         // Assemble modal
         this.modalContent.appendChild(header);
@@ -693,7 +719,10 @@ function createLinkButton(title, markerColor, icon, url) {
         });
     }
 
-    return div;
+    const wrap = document.createElement("div");
+    wrap.className = "btn-bg btn-bg-full";
+    wrap.appendChild(div);
+    return wrap;
 }
 
 // GroupCard component
@@ -1019,21 +1048,25 @@ function navigateToSubpage() {
         const browserCount = addon.browsers ? Object.keys(addon.browsers).length : 0;
         // Generate complete addon item
         addonsHTML += `
-            <div class="modal-nav-item addon-item" data-addon-index="${addonIndex}">
-                <div class="corner top-left"></div>
-                <div class="corner top-right"></div>
-                <div class="corner bottom-left"></div>
-                <div class="corner bottom-right"></div>
-                <div class="modal-nav-item-title">
-                    <img src="${addon.icon}" alt="${addon.name}" width="20" height="20" style="margin-right: 8px;">
-                    ${addon.name}
+            <div class="btn-bg btn-bg-full">
+                <div class="modal-nav-item addon-item" data-addon-index="${addonIndex}">
+                    <div class="corner top-left"></div>
+                    <div class="corner top-right"></div>
+                    <div class="corner bottom-left"></div>
+                    <div class="corner bottom-right"></div>
+                    <div class="modal-nav-item-title">
+                        <img src="${addon.icon}" alt="${addon.name}" width="20" height="20" style="margin-right: 8px;">
+                        ${addon.name}
+                    </div>
+                    <div class="modal-nav-item-description">
+                        ${addon.description}
+                    </div>
+                    <div class="btn-bg btn-bg-full">
+                        <button type="button" class="nav-addon-open">
+                            Wybierz przegladarke (${browserCount})
+                        </button>
+                    </div>
                 </div>
-                <div class="modal-nav-item-description">
-                    ${addon.description}
-                </div>
-                <button type="button" class="nav-addon-open">
-                    Wybierz przegladarke (${browserCount})
-                </button>
             </div>`;
     });
 
@@ -1050,9 +1083,11 @@ function navigateToSubpage() {
                 <div class="nav-browser-picker-card">
                     <div class="nav-browser-picker-header">
                         <span id="navBrowserPickerTitle">Wybierz przegladarke</span>
-                        <button type="button" class="nav-browser-picker-close" id="navBrowserPickerClose" aria-label="Zamknij">
-                            <i class="fas fa-times"></i>
-                        </button>
+                        <div class="btn-bg">
+                            <button type="button" class="nav-browser-picker-close" id="navBrowserPickerClose" aria-label="Zamknij">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="nav-browser-picker-options" id="navBrowserPickerOptions"></div>
                 </div>
@@ -1099,18 +1134,20 @@ function navigateToSubpage() {
             const iconInfo = browserIcons[browser];
             const browserName = formatBrowserName(browser);
             return `
-                <a href="${url}" class="browser-badge ${browser}" target="_blank" rel="noopener" title="${browserName}">
-                    ${iconInfo
-                    ? `<img src="${iconInfo.svg}" alt="${browserName}" width="24" height="24"
-                               onerror="this.style.display='none';this.parentElement.querySelector('i')?.classList.remove('hidden');">`
-                    : ''
-                }
-                    ${iconInfo
-                    ? `<i class="fab ${iconInfo.fas} hidden" title="${browserName} (ikona zapasowa)" style="font-size:1.1em;"></i>`
-                    : ''
-                }
-                    <span class="browser-badge-label">${browserName}</span>
-                </a>
+                <div class="btn-bg">
+                    <a href="${url}" class="browser-badge ${browser}" target="_blank" rel="noopener" title="${browserName}">
+                        ${iconInfo
+                        ? `<img src="${iconInfo.svg}" alt="${browserName}" width="24" height="24"
+                                   onerror="this.style.display='none';this.parentElement.querySelector('i')?.classList.remove('hidden');">`
+                        : ''
+                    }
+                        ${iconInfo
+                        ? `<i class="fab ${iconInfo.fas} hidden" title="${browserName} (ikona zapasowa)" style="font-size:1.1em;"></i>`
+                        : ''
+                    }
+                        <span class="browser-badge-label">${browserName}</span>
+                    </a>
+                </div>
             `;
         };
 
@@ -1264,11 +1301,28 @@ function createLoginConsole() {
                 <i class="fas fa-terminal"></i>
                 Access
             </span>
-            <button type="button" class="modal-close" onclick="hideLoginConsole()" aria-label="Zamknij">
-                <i class="fas fa-times"></i>
-            </button>
+            <div class="btn-bg">
+                <button type="button" class="modal-close" onclick="hideLoginConsole()" aria-label="Zamknij">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
         </div>
         <div class="console-body">
+            <div class="modal-bg-layer" aria-hidden="true">
+                <svg class="modal-bg-pcb modal-bg-pcb-tl" viewBox="0 0 220 120" fill="none">
+                    <path d="M0 24 L50 24 L74 48 L150 48" stroke="currentColor" stroke-width="1.5" />
+                    <circle cx="150" cy="48" r="3" fill="currentColor" />
+                    <path d="M0 64 L85 64 L105 84 L190 84" stroke="currentColor" stroke-width="1" />
+                    <circle cx="190" cy="84" r="2.5" fill="currentColor" />
+                </svg>
+                <svg class="modal-bg-pcb modal-bg-pcb-br" viewBox="0 0 220 120" fill="none">
+                    <path d="M220 96 L160 96 L136 72 L60 72" stroke="currentColor" stroke-width="1.5" />
+                    <circle cx="60" cy="72" r="3" fill="currentColor" />
+                    <path d="M220 52 L130 52 L110 32 L30 32" stroke="currentColor" stroke-width="1" />
+                    <circle cx="30" cy="32" r="2.5" fill="currentColor" />
+                </svg>
+                <div class="modal-bg-hatch"></div>
+            </div>
             <div class="console-prompt">
                 <span class="prompt-symbol">$</span>
                 <span class="prompt-text">Please enter password to access Link Hub</span>
@@ -1284,10 +1338,12 @@ function createLoginConsole() {
                     </div>
                 </div>
                 <div class="console-actions">
-                    <button type="submit" class="console-btn">
-                        <i class="fas fa-arrow-right"></i>
-                         Login
-                    </button>
+                    <div class="btn-bg">
+                        <button type="submit" class="console-btn">
+                            <i class="fas fa-arrow-right"></i>
+                             Login
+                        </button>
+                    </div>
                 </div>
             </form>
             <div class="console-output" id="consoleOutput"></div>
